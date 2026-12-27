@@ -90,3 +90,28 @@ if(checkRelease){
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('pageshow',refresh);
 }
+
+document.querySelectorAll('.film video').forEach(player => {
+  const wrap = document.createElement('div');
+  wrap.className = 'film-player';
+  player.before(wrap);
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.className = 'film-play';
+  play.setAttribute('aria-label','Play ' + player.getAttribute('aria-label'));
+  wrap.append(player,play);
+  player.controls = false;
+  play.addEventListener('click', () => {
+    play.hidden = true;
+    player.controls = true;
+    player.focus({preventScroll:true});
+    player.play().catch(() => { if (player.paused) play.hidden = false; });
+  });
+  player.addEventListener('play', () => {
+    play.hidden = true;
+    player.controls = true;
+    document.querySelectorAll('.film video').forEach(other => {
+      if (other !== player && !other.paused) other.pause();
+    });
+  });
+});
